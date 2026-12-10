@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected Cars · AutoMatch Korea</title>
+<meta name="description" content="Hand-picked Korean auction cars with photos and inspection reports: AutoMatch Korea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="adm"></div>
+<div id="app"><p style="padding:40px;text-align:center;color:#667085">Loading cars…</p></div>
+<script src="js/select.js?v=1"></script>
+<script>
+{
+  const app = document.getElementById('app'), adm = document.getElementById('adm');
+  const get = () => fetch('cars.json?v=' + Date.now()).then(r => r.ok ? r.json() : { cars: [] }).catch(() => ({ cars: [] }));
+  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  async function route() {
+    const site = await get();
+    if (location.hash === '#admin') {
+      adm.innerHTML = '<p style="padding:20px;text-align:center;color:#667085">Loading builder…</p>';
+      const v = '?v=' + Date.now();
+      if (!window.startAdmin) { await script('js/dict.js' + v); await script('js/translate.js' + v); await script('js/admin.js' + v); }
+      startAdmin(site);
+    } else { adm.innerHTML = ''; renderSelect(site, app); }
+  }
+  addEventListener('hashchange', () => { scrollTo(0, 0); route(); });
+  route();
+}
+</script>
+</body>
+</html>
