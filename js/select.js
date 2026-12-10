@@ -9,16 +9,16 @@ window.renderSelect = function (S, root, opts) {
       hint: 'Prices are auction starting bids. Tap <b>Select</b> on the cars you like, then share your list on WhatsApp.',
       eur: '€ EUR', usd: '$ USD', photos: n => `Photos (${n})`, report: 'Inspection report', select: 'Select', selected: 'Selected ✓', tba: 'Price TBA', kmU: 'km',
       grade: 'Grade', nSel: 'selected', clr: 'Clear', wa: 'Share on WhatsApp', copy: 'Copy list', copied: 'Copied ✓', blocked: 'Copy blocked',
-      msg: 'Hi, I am interested in these cars:', start: 'start', tomorrow: 'Tomorrow', today: 'Today', auction: 'Auction', all: 'All brands',
-      sort: 'Sort: auction date', pa: 'Price: low → high', pd: 'Price: high → low', yd: 'Year: newest', close: 'Close', none: 'No cars yet. Please check back soon.', of: 'of', v: {}
+      msg: 'Hi, I am interested in these cars:', lotL: 'Lot', startL: 'start price', start: 'start', tomorrow: 'Tomorrow', today: 'Today', auction: 'Auction', all: 'All brands',
+      sort: 'Sort: auction date', sortD: 'Auction date', allB: 'All', pa: 'Lowest price', pd: 'Highest price', yd: 'Newest', close: 'Close', none: 'No cars yet. Please check back soon.', of: 'of', v: {}
     },
     ar: {
       dir: 'rtl', locale: 'ar-u-nu-latn', other: 'English', title: 'سيارات مختارة من المزادات', cars: 'سيارة', sub: 'مختارة من المزادات الكورية مع الصور وتقارير الفحص',
       hint: 'الأسعار هي سعر الافتتاح في المزاد. اضغط <b>اختيار</b> على السيارات التي تعجبك، ثم شارك قائمتك عبر واتساب.',
       eur: '€ يورو', usd: '$ دولار', photos: n => `الصور (${n})`, report: 'تقرير الفحص', select: 'اختيار', selected: 'تم الاختيار ✓', tba: 'السعر لم يُحدد', kmU: 'كم',
       grade: 'تقييم', nSel: 'مختارة', clr: 'مسح', wa: 'مشاركة عبر واتساب', copy: 'نسخ القائمة', copied: 'تم النسخ ✓', blocked: 'النسخ غير متاح',
-      msg: 'مرحباً، أنا مهتم بهذه السيارات:', start: 'سعر البداية', tomorrow: 'غداً', today: 'اليوم', auction: 'المزاد', all: 'كل الماركات',
-      sort: 'الترتيب: تاريخ المزاد', pa: 'السعر: من الأقل للأعلى', pd: 'السعر: من الأعلى للأقل', yd: 'السنة: الأحدث', close: 'إغلاق', none: 'لا توجد سيارات بعد.', of: 'من',
+      msg: 'مرحباً، أنا مهتم بهذه السيارات:', lotL: 'رقم', startL: 'سعر البداية', start: 'سعر البداية', tomorrow: 'غداً', today: 'اليوم', auction: 'المزاد', all: 'كل الماركات',
+      sort: 'الترتيب: تاريخ المزاد', sortD: 'تاريخ المزاد', allB: 'الكل', pa: 'الأقل سعراً', pd: 'الأعلى سعراً', yd: 'الأحدث', close: 'إغلاق', none: 'لا توجد سيارات بعد.', of: 'من',
       v: {
         Gasoline: 'بنزين', Diesel: 'ديزل', Hybrid: 'هايبرد', LPG: 'غاز LPG', Electric: 'كهربائي', Auto: 'أوتوماتيك', Manual: 'عادي',
         White: 'أبيض', Black: 'أسود', Grey: 'رمادي', Silver: 'فضي', Blue: 'أزرق', Red: 'أحمر', Pearl: 'لؤلؤي', Brown: 'بني', Green: 'أخضر', Other: 'أخرى',
@@ -51,15 +51,14 @@ window.renderSelect = function (S, root, opts) {
 <header class="top"><div class="wrap">
   <div class="brandrow"><div class="brand" dir="ltr">AutoMatch <span>Korea</span></div><button class="langbtn" data-r="lang" type="button">${T.other}</button></div>
   <h1>${esc(lang === 'en' && S.title ? S.title : T.title)}</h1>
-  <div class="meta"><span><b>${cars.length}</b> ${T.cars} · ${T.sub}</span>
+  <div class="meta"><span><b>${cars.length}</b> ${T.cars}</span>
     ${rates.map(r => `<span class="pill" dir="ltr">${esc(r)}</span>`).join('')}
     ${S.eur && S.usd ? `<span class="cur" role="group" aria-label="Currency"><button type="button" data-c="EUR">${T.eur}</button><button type="button" data-c="USD">${T.usd}</button></span>` : ''}
   </div>
-  <p class="hint">${T.hint}</p>
 </div></header>
 <div class="wrap">
-  ${cars.length > 3 ? `<div class="f sf"><select data-r="brand" aria-label="Brand"><option value="">${T.all}</option>${[...new Set(cars.map(c => c.b))].sort().map(b => `<option>${esc(b)}</option>`).join('')}</select>
-  <select data-r="sort" aria-label="Sort"><option value="">${T.sort}</option><option value="pa">${T.pa}</option><option value="pd">${T.pd}</option><option value="yd">${T.yd}</option></select></div>` : ''}
+  ${cars.length > 1 ? `<div class="fbar"><div class="chips" data-r="brands" role="group" aria-label="Brand"></div>
+  <div class="chips sorts" data-r="sorts" role="group" aria-label="Sort">${[['', T.sortD], ['pa', T.pa], ['pd', T.pd], ['yd', T.yd]].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === ''}">${l}</button>`).join('')}</div></div>` : ''}
   <div class="grid sgrid" data-r="grid"></div>
   <footer class="ft"><b>AutoMatch Korea</b> · automatchkorea.com</footer>
 </div>
@@ -77,15 +76,19 @@ window.renderSelect = function (S, root, opts) {
 
   function card(c) {
     const on = sel.has(c.id), ph = c.ph || [], rp = c.rp || [];
-    return `<article class="car scar${on ? ' sel' : ''}" data-id="${esc(c.id)}">
-  <button type="button" class="cover" data-act="ph" ${ph.length ? '' : 'disabled'}>${ph.length ? `<img src="${esc(img(ph[0]))}" alt="${esc(c.b + ' ' + c.m)}" loading="lazy">` : '<span class="nophoto">No photo</span>'}
-    ${ph.length > 1 ? `<span class="badge">📷 ${ph.length}</span>` : ''}<span class="when">${esc(tv(c.auc))}${c.date ? ' · ' + esc(dlabel(c.date)) : ''}</span></button>
-  <div class="row1"><div dir="ltr" class="nm"><div class="mk">${esc(c.b)}</div><div class="md">${esc(c.m)}</div></div>${c.lot ? `<span class="lot" dir="ltr">#${esc(c.lot)}</span>` : ''}</div>
-  <div class="specs"><span><b>${c.y || '–'}</b></span><span><b dir="ltr">${c.km ? nf(c.km) : '–'}</b> ${T.kmU}</span>${[c.fu, c.gear, c.col].filter(Boolean).map(x => `<span>${esc(tv(x))}</span>`).join('')}</div>
-  <div class="tags">${c.gr ? `<span class="tag g">${T.grade} ${esc(c.gr)}</span>` : ''}${c.acc ? `<span class="tag${c.acc === 'No accident' ? ' ok' : ''}">${esc(tv(c.acc))}</span>` : ''}</div>
+    const spec = [c.y, tv(c.gear), c.km ? nf(c.km) + ' ' + T.kmU : '', tv(c.col), tv(c.fu)].filter(Boolean);
+    return `<article class="car vcar${on ? ' sel' : ''}" data-id="${esc(c.id)}">
+  <div class="cover">
+    <button type="button" class="covbtn" data-act="ph" ${ph.length ? '' : 'disabled'} aria-label="${T.photos(ph.length)}">${ph.length ? `<img src="${esc(img(ph[0]))}" alt="${esc(c.b + ' ' + c.m)}" loading="lazy">` : '<span class="nophoto">No photo</span>'}</button>
+    ${ph.length > 1 ? `<span class="badge">📷 ${ph.length}</span>` : ''}
+    <button type="button" class="mark" data-act="sel" aria-pressed="${on}" aria-label="${on ? T.selected : T.select}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>
+  </div>
+  <div class="vhead"><span class="chip">${esc(tv(c.auc))}${c.date ? ' · ' + esc(dlabel(c.date)) : ''}</span>${c.lot ? `<span class="lotno" dir="ltr"><small>${T.lotL}</small> ${esc(c.lot)}</span>` : ''}</div>
+  <h3 class="vtitle" dir="ltr">[${esc(c.b)}] ${esc(c.m)}</h3>
+  <p class="vspec" dir="ltr">${spec.map(esc).join('<i>|</i>')}</p>
+  <div class="tags">${c.gr ? `<span class="tag g">${T.grade} ${esc(c.gr)}</span>` : ''}${c.acc ? `<span class="tag${c.acc === 'No accident' ? ' ok' : ''}">${esc(tv(c.acc))}</span>` : ''}${rp.length ? `<button type="button" class="tag replink" data-act="rp">📋 ${T.report}</button>` : ''}</div>
   ${c.note ? `<p class="note" dir="auto">${esc(c.note)}</p>` : ''}
-  <div class="sbtns">${ph.length ? `<button type="button" class="pick" data-act="ph">${T.photos(ph.length)}</button>` : ''}${rp.length ? `<button type="button" class="pick rep" data-act="rp">${T.report}</button>` : ''}</div>
-  <div class="price">${c.krw ? `<div dir="ltr"><div class="big">${sym()}${nf(conv(c.krw))}</div><div class="small">₩${nf(c.krw)}</div></div>` : `<div class="tba">${T.tba}</div>`}<button class="pick sel-b" type="button" data-act="sel">${on ? T.selected : T.select}</button></div>
+  <div class="vprice" dir="ltr">${c.krw ? `<b>${sym()}${nf(conv(c.krw))}</b><span>₩${nf(c.krw)} · ${T.startL}</span>` : `<span class="tba">${T.tba}</span>`}</div>
 </article>`;
   }
   function list() {
@@ -126,12 +129,21 @@ window.renderSelect = function (S, root, opts) {
 
   $('grid').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.closest('.car'), c = byId.get(a.dataset.id);
-    if (b.dataset.act === 'sel') { sel.has(c.id) ? sel.delete(c.id) : sel.add(c.id); a.classList.toggle('sel', sel.has(c.id)); b.textContent = sel.has(c.id) ? T.selected : T.select; save(); tray(); }
+    if (b.dataset.act === 'sel') { sel.has(c.id) ? sel.delete(c.id) : sel.add(c.id); const on = sel.has(c.id); a.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? T.selected : T.select); save(); tray(); }
     else vopen(c, b.dataset.act);
   });
   $('lang').addEventListener('click', () => { try { localStorage.setItem('ac-lang', lang === 'en' ? 'ar' : 'en'); } catch (e) { } window.renderSelect(S, root, opts); });
   root.querySelectorAll('.cur button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.c === cur); b.addEventListener('click', () => { cur = b.dataset.c; save(); root.querySelectorAll('.cur button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === cur)); render(); tray(); }); });
-  if ($('brand')) { $('brand').addEventListener('change', e => { brand = e.target.value; render(); }); $('sort').addEventListener('change', e => { sort = e.target.value; render(); }); }
+  function brands() {
+    if (!$('brands')) return;
+    const cnt = {}; cars.forEach(c => cnt[c.b] = (cnt[c.b] || 0) + 1);
+    $('brands').innerHTML = [['', T.allB, cars.length], ...Object.keys(cnt).sort().map(b => [b, b, cnt[b]])].map(([k, l, n]) => `<button type="button" data-b="${esc(k)}" aria-pressed="${k === brand}">${esc(l)} <small>${n}</small></button>`).join('');
+  }
+  if ($('brands')) {
+    $('brands').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; brand = b.dataset.b; brands(); render(); });
+    $('sorts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sort = b.dataset.s; $('sorts').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+    brands();
+  }
   $('clr').addEventListener('click', () => { sel.clear(); save(); tray(); render(); });
   $('copy').addEventListener('click', async () => { const b = $('copy'); try { await navigator.clipboard.writeText(msg()); b.textContent = T.copied; } catch (e) { b.textContent = T.blocked; } setTimeout(() => b.textContent = T.copy, 1800); });
   render(); tray();
